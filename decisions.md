@@ -7,12 +7,14 @@
 
 > Quelle source intégrez-vous en M3-B2 ? Argumentez en 3 lignes max.
 
-**Choix** : ☐ `capteurs_iot.csv` (CSV ~51k lignes) ☐ `erp_export.json` (JSON ~2k ordres)
+**Choix** : `capteurs_iot.csv` (CSV ~51k lignes)
 
 **Argument** :
-- ...
-- ...
-- ...
+- beaucoup plus de données dans le .csv
+- données plus pertinentes
+- couvre tous les sites
+- pas de problème de RGPD
+- plus de données en temps réel
 
 ## 2. Modèle de stockage choisi
 
@@ -22,31 +24,22 @@
 > **CSV** (échange avec un humain) et **Parquet** (donnée qui circule entre
 > traitements). 3 lignes max.
 
-**Choix** : ☐ BDD relationnelle (SQLite) ☐ autre : ...
+**Choix** : ☐ BDD relationnelle (SQLite) 
 
 **Argument** :
-- Pourquoi une base plutôt qu'un simple fichier (CSV / Parquet) : ...
-- Pourquoi SQLite suffit ici (et pas PostgreSQL tout de suite) : ...
-- Quand on aurait choisi autre chose (document/NoSQL, fichier append-only) : ...
+- Pourquoi une base plutôt qu'un simple fichier (CSV / Parquet) : parce qu'une base de données nous permet d'inclure des index d'unicité,
+- du typage strict, et de bien structurer nos données
+- Pourquoi SQLite suffit ici (et pas PostgreSQL tout de suite) : parce qu'on a un petit volume de données et pas de relations
+- Quand on aurait choisi autre chose (document/NoSQL, fichier append-only) : un plus gros volume, données semi structurées ou non structurées
 
 ## 3. Stratégie de gestion des doublons
 
 > Comment gérez-vous les doublons à l'ingestion ? `INSERT OR IGNORE` SQL,
 > upsert applicatif, dédup pandas avant insertion ?
 
-**Choix** : ...
+**Choix** : insert or ignore
 
-**Argument** : ...
-
-## 4. Stratégie RGPD (si vous prenez ERP)
-
-> Si vous prenez ERP : que faites-vous de `ouvrier_id` ?
-
-- ☐ Suppression pure
-- ☐ Hash salé (avec quel sel ?)
-- ☐ Conservation pseudonymisée (justifier)
-
-**Argument** : ...
+**Argument** : une base de données est plus rapide qu'un filtrage pandas, on préfère ignore les doublons car upsert sur une erreur/bug est dangereux
 
 ## 5. Stratégie de tests
 
