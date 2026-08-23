@@ -1,4 +1,4 @@
-# Decisions — Binôme `<prénom1>` × `<prénom2>` (M3-B2 Acerox)
+# Decisions — Binôme Nawelle Polin × Etienne Roubaud (M3-B2 Acerox)
 
 > Document à compléter à 2 pendant la phase sync (15 min avant de coder).
 > Servira de référence pendant la phase async + RDV vendredi.
@@ -24,7 +24,7 @@
 > **CSV** (échange avec un humain) et **Parquet** (donnée qui circule entre
 > traitements). 3 lignes max.
 
-**Choix** : ☐ BDD relationnelle (SQLite) 
+**Choix** : ☑ BDD relationnelle (SQLite)
 
 **Argument** :
 - Pourquoi une base plutôt qu'un simple fichier (CSV / Parquet) : parce qu'une base de données nous permet d'inclure des index d'unicité,
@@ -51,9 +51,9 @@
 
 ## 6. Convention binôme
 
-- Driver / Navigator switch toutes les **30 min** : ☐ oui ☐ adapté à...
-- Tous les commits significatifs ont `Co-authored-by:` : ☐ oui ☐ ...
-- Branche perso ou main partagée : ...
+- Driver / Navigator switch toutes les **30 min** : ☑ oui, sur les tâches 1 à 4 en sync
+- Tous les commits significatifs ont `Co-authored-by:` : ☑ oui, via `git mob` (voir `.git-coauthors`)
+- Branche perso ou main partagée : main partagée en sync (mob programming, tâches 1 à 4) ; branche nominative `nawelle` pour la finalisation async (tâches 5 à 8), mergée dans `main` après relecture
 
 ## 7. Conformité au contrat de données
 
@@ -63,12 +63,12 @@
 
 | Clause du contrat | Honorée ? | Comment / où dans le code |
 |---|---|---|
-| Unicité respectée (ingestion idempotente) | ☐ | ... |
-| Manquants traités explicitement | ☐ | ... |
-| Capteur défaillant Roubaix L3 : repéré + décision tracée (écarter / marquer / aval) *(option A)* | ☐ / s.o. | ... |
-| `ouvrier_id` hashé ou retiré, jamais en clair *(option B)* | ☐ / s.o. | ... |
-| Types conformes (DateTime, numériques typés) | ☐ | ... |
+| Unicité respectée (ingestion idempotente) | ✅ | `UniqueConstraint("timestamp", "sensor_id")` dans `src/models.py` (`MesuresIoT`) + vérification applicative des couples déjà présents avant insertion dans `src/ingest_capteurs_iot.py::ingest_capteurs_iot`. Relancer l'ingestion insère 0 ligne (`tests/test_ingest.py::test_ingest_is_idempotent`). |
+| Manquants traités explicitement | ✅ | `vibration_mms` est `nullable=True` (le capteur peut être muet) et converti en `None` explicitement (`pd.isna(...)` dans `ingest_capteurs_iot.py`) plutôt que d'être bouché arbitrairement. `temperature_c`/`debit_uh` restent `nullable=False`, conformément au contrat. |
+| Capteur défaillant Roubaix L3 : repéré + décision tracée (écarter / marquer / aval) *(option A)* | ✅ | Écarté en bloc à l'ingestion : `SENSOR_DEFAILLANT = "SROU-L3-T01"` et `_ecarter_capteur_defaillant()` dans `src/ingest_capteurs_iot.py`. |
+| `ouvrier_id` hashé ou retiré, jamais en clair *(option B)* | s.o. | Option B (ERP) non retenue — pas d'`ouvrier_id` dans notre périmètre. |
+| Types conformes (DateTime, numériques typés) | ✅ | `timestamp` en `DateTime`, `temperature_c`/`vibration_mms`/`debit_uh` en `Float`, `line_id` en `Integer` dans `src/models.py` ; typage appliqué dès la lecture pandas (`parse_dates`, cast `float`/`int`) dans `ingest_capteurs_iot.py`. |
 
 ---
 
-*Décisions tracées par le binôme `<prénom1>` × `<prénom2>` — `<date>`.*
+*Décisions tracées par le binôme Nawelle Polin × Etienne Roubaud — 24/07/2026.*
