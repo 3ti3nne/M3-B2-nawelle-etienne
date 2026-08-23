@@ -5,12 +5,15 @@ Cible  : table `mesures_iot` (cf. ressources/contrat_donnees_modele.md, option A
 """
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 import pandas as pd
 
 from src.db import get_session
 from src.models import MesuresIoT
+
+logger = logging.getLogger(__name__)
 
 CAPTEURS_IOT_CSV: Path = Path(__file__).parent.parent / "data" / "capteurs_iot.csv"
 
@@ -66,8 +69,9 @@ def ingest_capteurs_iot() -> int:
 
 def main() -> None:
     n = ingest_capteurs_iot()
-    print(f"Ingestion capteurs IoT : {n} mesure(s) insérée(s) (idempotent — relancer ne duplique pas).")
+    logger.info("Ingestion capteurs IoT : %d mesure(s) insérée(s) (idempotent — relancer ne duplique pas).", n)
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
     main()
